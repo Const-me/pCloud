@@ -50,13 +50,17 @@ namespace PCloud
 
 		/// <summary>Open a new connection to pCloud</summary>
 		/// <param name="encryptTraffic">True to use SSL for the connection.</param>
+		/// <param name="host">Host name to connect, <see cref="Endpoint" /> class defines the constants.</param>
 		/// <param name="authenticationToken">If you have an auth. token, you can make new connection already authenticated.</param>
 		public static async Task<Connection> open( bool encryptTraffic, string host = Endpoint.host, string authenticationToken = null )
 		{
-			Stream stream = await Endpoint.connect( encryptTraffic, host );
 #if NO_AUTH_TOKENS
 			if( null != authenticationToken )
 				throw new ArgumentException( "Seems pcloud.com deprecated auth tokens for TCP sessions" );
+#endif
+
+			Stream stream = await Endpoint.connect( encryptTraffic, host );
+#if NO_AUTH_TOKENS
 			return new Connection( stream, Endpoint.host, encryptTraffic );
 #else
 			return new Connection( stream, Endpoint.host, encryptTraffic ) { authToken = authenticationToken };
