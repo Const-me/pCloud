@@ -25,7 +25,7 @@ namespace PCloud
 				await client.ConnectAsync( hostDnsName, tcpPortNumber );
 				return client.GetStream();
 			}
-			catch( Exception )
+			catch
 			{
 				client.Dispose();
 				throw;
@@ -35,13 +35,23 @@ namespace PCloud
 		static async Task<Stream> connectSsl( string hostDnsName )
 		{
 			Stream tcp = await connectTcp( hostDnsName, portSsl );
-			SslStream sslStream = new SslStream( tcp, false );
+			SslStream sslStream;
+			try
+			{
+				sslStream = new SslStream( tcp, false );
+			}
+			catch
+			{
+				tcp.Dispose();
+				throw;
+			}
+
 			try
 			{
 				await sslStream.AuthenticateAsClientAsync( hostDnsName );
 				return sslStream;
 			}
-			catch( Exception )
+			catch
 			{
 				sslStream.Dispose();
 				throw;
