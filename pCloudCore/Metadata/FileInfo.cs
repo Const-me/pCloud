@@ -31,7 +31,7 @@ namespace PCloud.Metadata
 			created = dict.getTimestamp( "created" );
 			modified = dict.getTimestamp( "modified" );
 
-			string iconString = dict.lookup( "icon" ) as string;
+			string? iconString = dict.lookup( "icon" ) as string;
 			if( null == iconString || !Enum.TryParse( iconString, true, out icon ) )
 				icon = eIcon.None;
 
@@ -46,7 +46,7 @@ namespace PCloud.Metadata
 			return new FileInfo( dict );
 		}
 
-		internal static FileBase[] createAll( IReadOnlyDictionary<string, object> dict )
+		internal static FileBase[]? createAll( IReadOnlyDictionary<string, object> dict )
 		{
 			if( dict.lookup( "contents" ) is object[] contents )
 				return contents.OfType<IReadOnlyDictionary<string, object>>().Select( FileBase.create ).ToArray();
@@ -58,7 +58,7 @@ namespace PCloud.Metadata
 	public sealed class FolderInfo: FileBase
 	{
 		/// <summary>Contained subfolders and files. Can be null.</summary>
-		public readonly FileBase[] children = null;
+		public readonly FileBase[]? children = null;
 
 		internal FolderInfo( IReadOnlyDictionary<string, object> dict ) : base( true, dict )
 		{

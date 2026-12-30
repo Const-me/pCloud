@@ -53,7 +53,7 @@ namespace PCloud
 		/// <param name="encryptTraffic">True to use SSL for the connection.</param>
 		/// <param name="host">Host name to connect, <see cref="Endpoint" /> class defines the constants.</param>
 		/// <param name="authenticationToken">If you have an auth. token, you can make new connection already authenticated.</param>
-		public static async Task<Connection> open( bool encryptTraffic, string host = Endpoint.host, string authenticationToken = null )
+		public static async Task<Connection> open( bool encryptTraffic, string host = Endpoint.host, string? authenticationToken = null )
 		{
 #if NO_AUTH_TOKENS
 			if( null != authenticationToken )
@@ -77,7 +77,7 @@ namespace PCloud
 		public static async Task<Connection> openNearest( bool encryptTraffic )
 		{
 			Connection defaultConnection = await open( encryptTraffic );
-			string[] nearestServers = null;
+			string[]? nearestServers = null;
 			try
 			{
 				nearestServers = await defaultConnection.getNearestServer();
@@ -102,7 +102,7 @@ namespace PCloud
 		}
 
 		// Error handling
-		volatile DesyncException desyncedException = null;
+		volatile DesyncException? desyncedException = null;
 
 		/// <summary>True if this connections has failed and can't be reused.</summary>
 		public bool isDesynced => null != desyncedException;
@@ -141,7 +141,7 @@ namespace PCloud
 
 		async Task<Response> receiveSimple()
 		{
-			Response response = null;
+			Response? response = null;
 			try
 			{
 				response = await Response.receive( stream );
@@ -153,14 +153,14 @@ namespace PCloud
 			}
 
 			// If the response was received completely but contains failed status, the error doesn't cause desync, the same connection can be reused for other requests.
-			Exception failed = response.exception();
+			Exception? failed = response.exception();
 			if( null == failed )
 				return response;
 
 			if( response.payload.notEmpty() )
 			{
 				// If the failed response came with payload, receive the payload to reuse the connection for other requests.
-				long length = response.payload.Select( p => p.payloadLength ).Sum();
+				long length = response.payload!.Select( p => p.payloadLength ).Sum();
 				try
 				{
 					await stream.fastForward( length );
@@ -251,7 +251,7 @@ namespace PCloud
 				var resp = await receiveSimple();
 				if( resp.payload.isEmpty() )
 					throw new ApplicationException( $"Connection.download: expected { length } bytes, got no payload" );
-				long payloadBytes = resp.payload.Sum( d => d.payloadLength );
+				long payloadBytes = resp.payload!.Sum( d => d.payloadLength );
 				if( payloadBytes != length )
 					throw new ApplicationException( $"Connection.download: expected { length } bytes, got { payloadBytes } in the response" );
 				await stream.copyData( dest, length );

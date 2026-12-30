@@ -15,7 +15,7 @@ namespace PCloud
 		/// <summary>Get int32 from binary JSON, use default value if not found</summary>
 		public static int getInt( this IReadOnlyDictionary<string, object> dict, string key, int defaultValue )
 		{
-			object obj = dict.lookup( key );
+			object? obj = dict.lookup( key );
 			if( null == obj )
 				return defaultValue;
 			return Convert.ToInt32( obj );
@@ -30,7 +30,7 @@ namespace PCloud
 		/// <summary>Get int64 from binary JSON, use default value if not found</summary>
 		public static long getLong( this IReadOnlyDictionary<string, object> dict, string key, long defaultValue )
 		{
-			object obj = dict.lookup( key );
+			object? obj = dict.lookup( key );
 			if( null == obj )
 				return defaultValue;
 			return Convert.ToInt64( obj );

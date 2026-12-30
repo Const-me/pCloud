@@ -29,7 +29,7 @@ namespace PCloud
 		bool processorRunning = false;
 
 		/// <summary>Queue for the tasks which were created but not yet added to the queueRunning due to the concurrency limit. Created on demand because it's not needed in most cases.</summary>
-		Queue<TaskRunner> queuePending = null;
+		Queue<TaskRunner>? queuePending = null;
 
 		public TaskQueue( int queueDepth = defaultQueueDepth )
 		{
@@ -63,7 +63,7 @@ namespace PCloud
 				queueRunning.Enqueue( runner );
 			else
 			{
-				queueRunning.Enqueue( queuePending.Dequeue() );
+				queueRunning.Enqueue( queuePending!.Dequeue() );
 				queuePending.Enqueue( runner );
 			}
 		}
@@ -116,7 +116,7 @@ namespace PCloud
 			lock( syncRoot )
 			{
 				// This doesn't necessarily move runner of the same task, semaphore.WaitAsync() doesn't guarantee FIFO order.
-				queueRunning.Enqueue( queuePending.Dequeue() );
+				queueRunning.Enqueue( queuePending!.Dequeue() );
 				return task;
 			}
 		}
@@ -125,7 +125,7 @@ namespace PCloud
 		{
 			while( true )
 			{
-				Func<Task> op;
+				Func<Task>? op;
 				lock( syncRoot )
 				{
 					if( !queueRunning.TryDequeue( out op ) )
@@ -137,7 +137,7 @@ namespace PCloud
 				}
 
 				// Run the posted task
-				await op().ConfigureAwait( false );
+				await op!().ConfigureAwait( false );
 
 				// Release the semaphore once
 				throttle.Release();

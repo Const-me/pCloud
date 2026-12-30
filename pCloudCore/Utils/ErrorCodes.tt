@@ -44,7 +44,7 @@ namespace PCloud
 		}
 
 		/// <summary>Try to resolve error code into message, returns null if the code wasn't found in the local dictionary.</summary>
-		public static string lookup( int code )
+		public static string? lookup( int code )
 		{
 			return dict.lookup( code );
 		}

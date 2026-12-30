@@ -1,14 +1,10 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-
-namespace PCloud
+﻿namespace PCloud
 {
 	/// <summary>Folder listing RPCs</summary>
 	public static class ListFolder
 	{
 		/// <summary>List directories, and optionally files. This is relatively low-level method, direct wrapper over the RPC.</summary>
-		public static async Task<Metadata.FolderInfo> listFolder( this Connection conn, long id = 0, bool recursive = false, bool noFiles = false )
+		public static async Task<Metadata.FolderInfo?> listFolder( this Connection conn, long id = 0, bool recursive = false, bool noFiles = false )
 		{
 			RequestBuilder req = conn.newRequest( "listfolder" );
 			req.add( "folderid", id );
@@ -24,7 +20,7 @@ namespace PCloud
 		}
 
 		/// <summary>Get folder by name, the name is case sensitive. Returns null if not exist.</summary>
-		public static async Task<Metadata.FolderInfo> getFolder( this Connection conn, string name, long idParent = 0 )
+		public static async Task<Metadata.FolderInfo?> getFolder( this Connection conn, string name, long idParent = 0 )
 		{
 			var folder = await conn.listFolder( idParent, false, true );
 			return folder?.children?.OfType<Metadata.FolderInfo>().FirstOrDefault( fi => fi.name == name );
@@ -35,7 +31,7 @@ namespace PCloud
 		{
 			// Console.WriteLine( "getFiles( {0:x} )", idFolder );
 			var folder = await conn.listFolder( idFolder, false, false );
-			var result = folder.children.OfType<Metadata.FileInfo>().ToArray();
+			var result = folder!.children!.OfType<Metadata.FileInfo>().ToArray();
 			// Console.WriteLine( "getFiles( {0:x} ) - got {1} files", idFolder, result.Length );
 			return result;
 		}

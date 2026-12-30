@@ -7,16 +7,18 @@ namespace PCloud
 	public static class FolderOperations
 	{
 		/// <summary>Create a folder</summary>
+		/// <param name="conn">Server connection</param>
 		/// <param name="name">Name of the new folder</param>
 		/// <param name="parent">Parent folder, or null to create a top-level one</param>
 		/// <param name="getExisting">true to get an existing one if it exists, false to fail</param>
-		public static Task<Metadata.FolderInfo> createFolder( this Connection conn, string name, Metadata.FolderInfo parent = null, bool getExisting = true )
+		public static Task<Metadata.FolderInfo> createFolder( this Connection conn, string name, Metadata.FolderInfo? parent = null, bool getExisting = true )
 		{
 			long id = parent?.id ?? 0L;
 			return createFolder( conn, name, id, getExisting );
 		}
 
 		/// <summary>Create a folder</summary>
+		/// <param name="conn">Server connection</param>
 		/// <param name="name">Name of the new folder</param>
 		/// <param name="parent">Parent folder ID</param>
 		/// <param name="getExisting">true to get an existing one if it exists, false to fail</param>
@@ -50,7 +52,7 @@ namespace PCloud
 		}
 
 		/// <summary>Rename and/or move a folder</summary>
-		public static async Task<Metadata.FolderInfo> renameFolder( this Connection conn, Metadata.FolderInfo folder, string newName, Metadata.FolderInfo newParent )
+		public static async Task<Metadata.FolderInfo> renameFolder( this Connection conn, Metadata.FolderInfo folder, string? newName, Metadata.FolderInfo? newParent )
 		{
 			if( null == folder || 0 == folder.id )
 				throw new ArgumentException( "The root folder can't be renamed" );
@@ -61,7 +63,7 @@ namespace PCloud
 			RequestBuilder req = conn.newRequest( "renamefolder" );
 			req.add( "folderid", folder.id );
 			if( !string.IsNullOrEmpty( newName ) )
-				req.add( "toname", newName );
+				req.add( "toname", newName! );
 			if( null != newParent )
 				req.add( "tofolderid", newParent.id );
 			req.unixTimestamps();

@@ -19,8 +19,8 @@ namespace PCloud
 
 			internal ClientIP( IReadOnlyDictionary<string, object> dict )
 			{
-				ip = dict.lookup( "ip" ) as string;
-				country = dict.lookup( "country" ) as string;
+				ip = dict.lookup( "ip" ) as string ?? throw new ArgumentException();
+				country = dict.lookup( "country" ) as string ?? throw new ArgumentException();
 			}
 		}
 
@@ -34,11 +34,11 @@ namespace PCloud
 		}
 
 		/// <summary>Get closest API servers to the requesting client.</summary>
-		public static async Task<string[]> getNearestServer( this Connection conn )
+		public static async Task<string[]?> getNearestServer( this Connection conn )
 		{
 			var req = new RequestBuilder( "getapiserver" );
 			var resp = await conn.send( req );
-			object[] binapi = resp.dict.lookup( "binapi" ) as object[];
+			object[]? binapi = resp.dict.lookup( "binapi" ) as object[];
 			if( null == binapi )
 				return null;
 			return binapi.Cast<string>().ToArray();

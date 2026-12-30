@@ -51,9 +51,9 @@ namespace PCloud
 			stm.Seek( 0, SeekOrigin.Begin );
 		}
 
-		public static V lookup<K, V>( this IReadOnlyDictionary<K, V> dict, K key )
+		public static V? lookup<K, V>( this IReadOnlyDictionary<K, V> dict, K key )
 		{
-			V v;
+			V? v;
 			dict.TryGetValue( key, out v );
 			return v;
 		}
@@ -159,16 +159,16 @@ namespace PCloud
 		}
 
 		/// <summary>Enumerate items of the array. Don't crash if it's null.</summary>
-		public static IEnumerable<T> enumerate<T>( this T[] arr )
+		public static IEnumerable<T> enumerate<T>( this T[]? arr )
 		{
 			return null == arr ? Enumerable.Empty<T>() : arr;
 		}
 
-		public static bool notEmpty<T>( this T[] arr )
+		public static bool notEmpty<T>( this T[]? arr )
 		{
 			return ( arr?.Length ?? 0 ) > 0;
 		}
-		public static bool isEmpty<T>( this T[] arr )
+		public static bool isEmpty<T>( this T[]? arr )
 		{
 			return null == arr || arr.Length <= 0;
 		}

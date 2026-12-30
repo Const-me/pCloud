@@ -23,10 +23,10 @@ namespace PCloud
 		public readonly IReadOnlyDictionary<string, object> dict;
 
 		/// <summary>Payload[s] in the response, if any. Otherwise null.</summary>
-		public readonly Data[] payload = null;
+		public readonly Data[]? payload = null;
 
 		/// <summary>Other values in the response, if any. Otherwise null.</summary>
-		public readonly object[] otherValues = null;
+		public readonly object[]? otherValues = null;
 
 		/// <summary>Read response from the network stream.</summary>
 		/// <remarks>If the response contains payload portion, i.e. files, they are <b>not</b> read from the stream.
@@ -37,8 +37,8 @@ namespace PCloud
 			using( var buffer = await ResponseBuffer.receive( connection ) )
 			{
 				// Parse binary JSON from that buffer
-				Hash dict = null;
-				List<object> otherValues = null;
+				Hash? dict = null;
+				List<object>? otherValues = null;
 				var parser = new ResponseParser( buffer );
 
 				foreach( object obj in parser.parse() )
@@ -60,11 +60,11 @@ namespace PCloud
 					}
 				}
 				// Return a new response object
-				return new Response( dict, parser.payloads, otherValues );
+				return new Response( dict!, parser.payloads, otherValues );
 			}
 		}
 
-		Response( Hash dict, List<Data> payload, List<object> otherValues )
+		Response( Hash dict, List<Data>? payload, List<object>? otherValues )
 		{
 			this.dict = dict;
 			if( null != payload )
@@ -74,12 +74,12 @@ namespace PCloud
 		}
 
 		/// <summary>if this response is empty, or contains failed status code, create an exception telling that. Return null if the response says it was completed successfully.</summary>
-		public Exception exception()
+		public Exception? exception()
 		{
 			if( null == dict )
 				return new ApplicationException( "The response has no dictionary" );
 
-			object objResult;
+			object? objResult;
 			if( !dict.TryGetValue( "result", out objResult ) )
 				return new ApplicationException( "The response has no \"result\" property" );
 
@@ -87,8 +87,8 @@ namespace PCloud
 			if( 0 == result )
 				return null; // Normally result: 0 means success while a non-zero result means an error
 
-			string localCode = ErrorCodes.lookup( result );
-			string remoteCode = dict.lookup( "error" ) as string;
+			string? localCode = ErrorCodes.lookup( result );
+			string? remoteCode = dict.lookup( "error" ) as string;
 			if( null == localCode )
 			{
 				if( null == remoteCode )
@@ -105,7 +105,7 @@ namespace PCloud
 		{
 			get
 			{
-				object result = dict.lookup( key );
+				object? result = dict.lookup( key );
 				if( null == result )
 					throw new ApplicationException( $"The response lacks the required property \"{ key }\"" );
 				return result;

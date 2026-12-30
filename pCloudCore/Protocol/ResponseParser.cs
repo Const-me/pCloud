@@ -11,7 +11,7 @@ namespace PCloud
 		readonly List<string> strings = new List<string>();
 
 		/// <summary>`Data` objects in the response, if any, are accumulated in this list, in the order they were encountered while parsing the response.</summary>
-		public List<Response.Data> payloads { get; private set; } = null;
+		public List<Response.Data>? payloads { get; private set; } = null;
 
 		readonly ResponseBuffer reader;
 
@@ -128,9 +128,8 @@ namespace PCloud
 					return result;
 				}
 				object key = parseValue();
-				string strKey = key as string;
-				if( strKey == null )
-					throw new ArgumentException( $"Hash keys must be strings, got { key.GetType().Name } instead." );
+				string strKey = key as string ?? 
+					throw new ArgumentException( $"Hash keys must be strings, got {key.GetType().Name} instead." );
 				result.Add( strKey, parseValue() );
 			}
 		}
