@@ -1,10 +1,7 @@
 ﻿using PCloud;
 using PCloud.Metadata;
-using System;
-using System.IO;
-using System.Linq;
+using System.Diagnostics;
 using System.Text;
-using System.Threading.Tasks;
 namespace TestCore;
 
 static partial class Program
@@ -20,6 +17,7 @@ static partial class Program
 
 	const bool ssl = true;
 
+	[Obsolete]
 	static async Task<bool> logout( Connection conn )
 	{
 		if( conn.isDesynced )
@@ -41,39 +39,57 @@ static partial class Program
 		Console.WriteLine( "Uploaded" );
 	}
 
+	static async Task authenticate( Connection conn )
+	{
+		string appId = TestUtils.appId;
+		string url = Authentication.authUrl( appId );
+		if( OperatingSystem.IsWindows() )
+		{
+			ProcessStartInfo psi = new()
+			{
+				FileName = url,
+				UseShellExecute = true
+			};
+			using var proc = Process.Start( psi );
+		}
+		else
+		{
+			Console.WriteLine( "Please open the following URL in the web browser:" );
+			Console.WriteLine( url );
+		}
+
+		Console.WriteLine( "Paste the \"access code\" here:" );
+		string? code = Console.ReadLine();
+		await conn.authToken( appId, TestUtils.appSecret, code! );
+	}
+
 	static async Task testListFolder()
 	{
-		using( var conn = await Connection.open( ssl ) )
+		using( var conn = await Connection.open( ssl, Endpoint.hostEurope, TestUtils.authToken ) )
 		{
-			await conn.login( accountMail, accountPassword );
-			Console.WriteLine( "Login OK" );
+			await conn.checkAuth();
+			Console.WriteLine( "Authenticate OK" );
 
-			try
-			{
-				var fi = await conn.listFolder();
-				Console.WriteLine( "List folder: {0}", fi );
+			var fi = await conn.listFolder();
+			Console.WriteLine( "List folder: {0}", fi );
 
-				// Test multiplexed access: list subfolders in parallel
-				var subfolders = fi.children.OfType<FolderInfo>().ToArray();
+			// Test multiplexed access: list subfolders in parallel
+			var subfolders = fi!.children!.OfType<FolderInfo>().ToArray();
 
-				// Start list operations from the current thread
-				// var tasks = subfolders.Select( f => conn.getFiles( f ) ).ToArray();
+			// Start list operations from the current thread
+			// var tasks = subfolders.Select( f => conn.getFiles( f ) ).ToArray();
 
-				// Start list operations from different threads / each, of the thread pool.
-				var tasks = subfolders.Select( f => Task.Run( () => conn.getFiles( f ) ) ).ToArray();
+			// Start list operations from different threads / each, of the thread pool.
+			var tasks = subfolders.Select( f => Task.Run( () => conn.getFiles( f ) ) ).ToArray();
 
-				await Task.WhenAll( tasks );
+			await Task.WhenAll( tasks );
 
-				// I know they're parallel because I've disabled SSL and looked at the traffic in Wireshark.
-				Console.WriteLine( "Completed {0} parallel tasks", tasks.Length );
-			}
-			finally
-			{
-				await logout( conn );
-			}
+			// I know they're parallel because I've disabled SSL and looked at the traffic in Wireshark.
+			Console.WriteLine( "Completed {0} parallel tasks", tasks.Length );
 		}
 	}
 
+	[Obsolete]
 	static async Task testDownloads()
 	{
 		using( var conn = await Connection.open( ssl ) )
@@ -94,6 +110,7 @@ static partial class Program
 		}
 	}
 
+	[Obsolete]
 	static async Task testFoldersAndFiles()
 	{
 		using( var conn = await Connection.open( ssl ) )
@@ -103,7 +120,7 @@ static partial class Program
 
 			try
 			{
-				var dir = await conn.createFolder( "NetCoreTest" );
+				FolderInfo dir = await conn.createFolder( "NetCoreTest" );
 				Console.WriteLine( "Created folder: {0}", dir );
 
 				dir = await conn.renameFolder( dir, "OtherName" );
@@ -133,13 +150,13 @@ static partial class Program
 				await conn.closeFile( fd );
 				Console.WriteLine( "Closed the file" );
 
-				dir = await conn.listFolder( dir.id );
+				dir = ( await conn.listFolder( dir.id ) )!;
 				Console.WriteLine( "Refreshed the folder: {0}", dir );
 
 				await conn.deleteFile( fd.fileId );
 				Console.WriteLine( "Deleted the file" );
 
-				dir = await conn.listFolder( dir.id );
+				dir = ( await conn.listFolder( dir.id ) )!;
 				Console.WriteLine( "Refreshed the folder: {0}", dir );
 
 				await conn.deleteFolder( dir );
@@ -156,9 +173,9 @@ static partial class Program
 	{
 		try
 		{
-			await testPublicUpload();
+			// await testPublicUpload();
 			// await testDownloads();
-			// await testListFolder();
+			await testListFolder();
 			// await testFoldersAndFiles();
 		}
 		catch( Exception ex )

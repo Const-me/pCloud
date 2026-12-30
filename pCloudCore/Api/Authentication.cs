@@ -99,6 +99,7 @@ namespace PCloud
 		}
 
 		/// <summary>Logout</summary>
+		[Obsolete]
 		public static async Task logout( this Connection conn )
 		{
 			RequestBuilder req = conn.newRequest( "logout" );

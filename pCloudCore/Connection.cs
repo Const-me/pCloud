@@ -47,17 +47,8 @@
 		/// <param name="authenticationToken">If you have an auth. token, you can make new connection already authenticated.</param>
 		public static async Task<Connection> open( bool encryptTraffic, string host = Endpoint.host, string? authenticationToken = null )
 		{
-#if NO_AUTH_TOKENS
-			if( null != authenticationToken )
-				throw new ArgumentException( "Seems pcloud.com deprecated auth tokens for TCP sessions" );
-#endif
-
 			Stream stream = await Endpoint.connect( encryptTraffic, host );
-#if NO_AUTH_TOKENS
-			return new Connection( stream, Endpoint.host, encryptTraffic );
-#else
 			return new Connection( stream, Endpoint.host, encryptTraffic ) { authToken = authenticationToken };
-#endif
 		}
 
 		/// <summary>Open a connection to the geographically closest pCloud server.</summary>
@@ -289,24 +280,17 @@
 		[Obsolete]
 		internal void onLogin( Response response )
 		{
-#if NO_AUTH_TOKENS
-			isAuthenticated = true;
-#else
 			authToken = (string)response.dict[ "auth" ];
-#endif
 		}
 
 		internal void setAuthToken( string token ) => authToken = token;
 
+		[Obsolete]
 		internal void onLogout( Response response )
 		{
-#if NO_AUTH_TOKENS
-			isAuthenticated = false;
-#else
 			if( !(bool)response[ "auth_deleted" ] )
 				throw new ApplicationException( "Unable to logout" );
 			authToken = null;
-#endif
 		}
 	}
 }

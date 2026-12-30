@@ -7,3 +7,4 @@ pCloudDesktop/obj/
 TestCore/bin/
 TestCore/obj/
 *.user
+launchSettings.json
