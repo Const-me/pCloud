@@ -44,7 +44,7 @@
 		/// <remarks>To adjust the timeout, set <see cref="Endpoint.connectTimeout" /> property <b>before</b> calling this function</remarks>
 		/// <param name="encryptTraffic">True to use SSL for the connection.</param>
 		/// <param name="host">Host name to connect, <see cref="Endpoint" /> class defines the constants.</param>
-		/// <param name="authenticationToken">If you have an auth. token, you can make new connection already authenticated.</param>
+		/// <param name="authenticationToken">Bearer authentication token received from <see cref="Authentication.authToken" /> RPC.</param>
 		public static async Task<Connection> open( bool encryptTraffic, string host = Endpoint.host, string? authenticationToken = null )
 		{
 			Stream stream = await Endpoint.connect( encryptTraffic, host );
