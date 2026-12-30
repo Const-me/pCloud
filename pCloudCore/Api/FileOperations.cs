@@ -377,34 +377,25 @@ namespace PCloud
 			return new Metadata.FileInfo( response.metadata() );
 		}
 
-		static RequestBuilder linkRequest( Connection conn )
+		static async Task<FileLink> getLink( Connection conn, FileID id )
 		{
+			// https://docs.pcloud.com/methods/streaming/getfilelink.html
 			RequestBuilder req = conn.newRequest( "getfilelink" );
+			id.request( req );
 			req.unixTimestamps();
 			req.add( "forcedownload", 1 );
 			req.add( "skipfilename", 1 );
-			return req;
-		}
 
-		/// <summary>Create HTTP link to download the file</summary>
-		public static async Task<FileLink> getFileLink( this Connection conn, Metadata.FileInfo fi )
-		{
-			RequestBuilder req = linkRequest( conn );
-			req.add( "fileid", fi.id );
-			var response = await conn.send( req );
+			Response response = await conn.send( req );
 			return new FileLink( response );
 		}
 
-		/// <summary>Create HTTP link to download the file identified by absolute path</summary>
-		public static async Task<FileLink> getFileLink( this Connection conn, string path )
-		{
-			if( string.IsNullOrWhiteSpace( path ) || path[ 0 ] != '/' )
-				throw new ArgumentException();
+		/// <summary>Create temporary HTTP link to download the file</summary>
+		public static Task<FileLink> getFileLink( this Connection conn, Metadata.FileInfo fi ) =>
+			getLink( conn, new FileID( fi ) );
 
-			RequestBuilder req = linkRequest( conn );
-			req.add( "path", path );
-			var response = await conn.send( req );
-			return new FileLink( response );
-		}
+		/// <summary>Create temporary HTTP link to download the file identified by absolute remote path</summary>
+		public static Task<FileLink> getFileLink( this Connection conn, string path ) =>
+			getLink( conn, new FileID( path ) );
 	}
 }
