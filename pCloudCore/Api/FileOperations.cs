@@ -397,5 +397,24 @@ namespace PCloud
 		/// <summary>Create temporary HTTP link to download the file identified by absolute remote path</summary>
 		public static Task<FileLink> getFileLink( this Connection conn, string path ) =>
 			getLink( conn, new FileID( path ) );
+
+		static async Task<Checksums> checksumFile( Connection conn, FileID id )
+		{
+			// https://docs.pcloud.com/methods/file/checksumfile.html
+			RequestBuilder req = conn.newRequest( "checksumfile" );
+			id.request( req );
+			req.unixTimestamps();
+
+			Response response = await conn.send( req );
+			return new Checksums( response );
+		}
+
+		/// <summary>Compute checksums of the file</summary>
+		public static Task<Checksums> fileChecksums( this Connection conn, Metadata.FileInfo fi ) =>
+			checksumFile( conn, new FileID( fi ) );
+
+		/// <summary>Compute checksums of the file identified by absolute remote path</summary>
+		public static Task<Checksums> fileChecksums( this Connection conn, string path ) =>
+			checksumFile( conn, new FileID( path ) );
 	}
 }

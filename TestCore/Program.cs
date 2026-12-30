@@ -1,6 +1,7 @@
 ﻿using PCloud;
 using PCloud.Metadata;
 using System.Diagnostics;
+using System.Security.Cryptography;
 using System.Text;
 namespace TestCore;
 
@@ -153,6 +154,35 @@ static partial class Program
 		Console.WriteLine( "Deleted the folder" );
 	}
 
+	static async Task testChecksums()
+	{
+		using var conn = await connectAndAuth();
+		Checksums result = await conn.fileChecksums( remoteFile );
+
+		using FileStream file = File.OpenRead( localFile );
+		byte[] hash = SHA1.HashData( file );
+		if( !hash.SequenceEqual( result.sha1 ) )
+			throw new ApplicationException( "SHA1 mismatch" );
+
+		if( result.sha256 != null )
+		{
+			file.Seek( 0, SeekOrigin.Begin );
+			hash = SHA256.HashData( file );
+			if( !hash.SequenceEqual( result.sha256 ) )
+				throw new ApplicationException( "SHA256 mismatch" );
+		}
+
+		if( result.md5 != null )
+		{
+			file.Seek( 0, SeekOrigin.Begin );
+			hash = MD5.HashData( file );
+			if( !hash.SequenceEqual( result.sha256 ) )
+				throw new ApplicationException( "MD5 mismatch" );
+		}
+
+		Console.WriteLine( "Hash sums good" );
+	}
+
 	static async Task Main( string[] args )
 	{
 		try
@@ -162,6 +192,7 @@ static partial class Program
 			// await testDownloads();
 			await testListFolder();
 			// await testFoldersAndFiles();
+			// await testChecksums();
 		}
 		catch( Exception ex )
 		{

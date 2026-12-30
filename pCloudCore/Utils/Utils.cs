@@ -117,6 +117,9 @@ namespace PCloud
 			return hexString( bytes );
 		}
 
+#if NETCOREAPP
+		public static byte[] bytesFromHex( string hex ) => Convert.FromHexString( hex );
+#else
 		static readonly int[] hexValueLookup = new int[] { 0x00, 0x01, 0x02, 0x03, 0x04, 0x05,
 			0x06, 0x07, 0x08, 0x09, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 			0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F };
@@ -129,6 +132,7 @@ namespace PCloud
 				Bytes[ x ] = (byte)( hexValueLookup[ char.ToUpper( Hex[ i + 0 ] ) - '0' ] << 4 | hexValueLookup[ char.ToUpper( Hex[ i + 1 ] ) - '0' ] );
 			return Bytes;
 		}
+#endif
 
 		/// <summary>Similar to Stream.CopyToAsync, but copies exactly specified count of bytes. Throws EndOfStreamException when the source doesn't have enough bytes.</summary>
 		public static async Task copyData( this Stream from, Stream to, long length, int bufferSize = 256 * 1024 )
