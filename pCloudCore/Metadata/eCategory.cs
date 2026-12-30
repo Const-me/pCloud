@@ -1,14 +1,12 @@
 ﻿#pragma warning disable CS1591  // Missing XML comments                         
+namespace PCloud.Metadata;
 
-namespace PCloud.Metadata
+public enum eCategory: byte
 {
-	public enum eCategory: byte
-	{
-		Uncategorized = 0,
-		Image = 1,
-		Video = 2,
-		Audio = 3,
-		Document = 4,
-		Archive = 5
-	}
+	Uncategorized = 0,
+	Image = 1,
+	Video = 2,
+	Audio = 3,
+	Document = 4,
+	Archive = 5
 }

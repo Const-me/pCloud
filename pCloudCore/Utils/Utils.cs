@@ -1,163 +1,161 @@
 ﻿using System.Buffers;
 using System.Diagnostics;
 using System.Text;
+namespace PCloud;
 
-namespace PCloud
+static class Utils
 {
-	static class Utils
+	public static void write( this Stream stm, byte[] buffer )
 	{
-		public static void write( this Stream stm, byte[] buffer )
-		{
-			stm.Write( buffer, 0, buffer.Length );
-		}
+		stm.Write( buffer, 0, buffer.Length );
+	}
 
-		public static void write( this Stream stm, byte[] buffer, int length )
-		{
-			stm.Write( buffer, 0, length );
-		}
+	public static void write( this Stream stm, byte[] buffer, int length )
+	{
+		stm.Write( buffer, 0, length );
+	}
 
-		/// <summary>Retrieves a buffer that is at least the requested length.</summary>
-		public static byte[] bufferRent( int cb )
-		{
-			return ArrayPool<byte>.Shared.Rent( cb );
-		}
+	/// <summary>Retrieves a buffer that is at least the requested length.</summary>
+	public static byte[] bufferRent( int cb )
+	{
+		return ArrayPool<byte>.Shared.Rent( cb );
+	}
 
-		/// <summary>Returns an array to the pool that was previously obtained from <see cref="bufferRent" />.</summary>
-		public static void bufferReturn( byte[] buffer )
-		{
-			ArrayPool<byte>.Shared.Return( buffer );
-		}
+	/// <summary>Returns an array to the pool that was previously obtained from <see cref="bufferRent" />.</summary>
+	public static void bufferReturn( byte[] buffer )
+	{
+		ArrayPool<byte>.Shared.Return( buffer );
+	}
 
-		/// <summary>Write string to stream with specified encoding, using ArrayPool to save RAM allocations.</summary>
-		public static void write( this Stream stm, string str, int bytesCount, Encoding enc )
-		{
+	/// <summary>Write string to stream with specified encoding, using ArrayPool to save RAM allocations.</summary>
+	public static void write( this Stream stm, string str, int bytesCount, Encoding enc )
+	{
 #if DEBUG
-			Debug.Assert( bytesCount == enc.GetByteCount( str ) );
+		Debug.Assert( bytesCount == enc.GetByteCount( str ) );
 #endif
-			byte[] buffer = bufferRent( bytesCount );
-			int cb = enc.GetBytes( str, 0, str.Length, buffer, 0 );
-			Debug.Assert( cb == bytesCount );
-			stm.write( buffer, bytesCount );
-			bufferReturn( buffer );
-		}
+		byte[] buffer = bufferRent( bytesCount );
+		int cb = enc.GetBytes( str, 0, str.Length, buffer, 0 );
+		Debug.Assert( cb == bytesCount );
+		stm.write( buffer, bytesCount );
+		bufferReturn( buffer );
+	}
 
-		public static void rewind( this Stream stm )
-		{
-			stm.Seek( 0, SeekOrigin.Begin );
-		}
+	public static void rewind( this Stream stm )
+	{
+		stm.Seek( 0, SeekOrigin.Begin );
+	}
 
-		public static V? lookup<K, V>( this IReadOnlyDictionary<K, V> dict, K key )
-		{
-			V? v;
-			dict.TryGetValue( key, out v );
-			return v;
-		}
+	public static V? lookup<K, V>( this IReadOnlyDictionary<K, V> dict, K key )
+	{
+		V? v;
+		dict.TryGetValue( key, out v );
+		return v;
+	}
 
-		public static async Task read( this Stream stm, byte[] buffer, int length )
+	public static async Task read( this Stream stm, byte[] buffer, int length )
+	{
+		int offset = 0;
+		while( true )
 		{
-			int offset = 0;
-			while( true )
-			{
-				int cb = await stm.ReadAsync( buffer, offset, length );
-				if( 0 == cb )
-					throw new EndOfStreamException();
-				length -= cb;
-				if( length <= 0 )
-					return;
-				offset += cb;
-			}
+			int cb = await stm.ReadAsync( buffer, offset, length );
+			if( 0 == cb )
+				throw new EndOfStreamException();
+			length -= cb;
+			if( length <= 0 )
+				return;
+			offset += cb;
 		}
+	}
 
 #if NETCOREAPP
-		public static byte[] bytesFromHex( string hex ) => Convert.FromHexString( hex );
+	public static byte[] bytesFromHex( string hex ) => Convert.FromHexString( hex );
 #else
-		static readonly int[] hexValueLookup = new int[] { 0x00, 0x01, 0x02, 0x03, 0x04, 0x05,
-			0x06, 0x07, 0x08, 0x09, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-			0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F };
+	static readonly int[] hexValueLookup = new int[] { 0x00, 0x01, 0x02, 0x03, 0x04, 0x05,
+		0x06, 0x07, 0x08, 0x09, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F };
 
-		public static byte[] bytesFromHex( string Hex )
-		{
-			// https://stackoverflow.com/a/5919521/126995
-			byte[] Bytes = new byte[ Hex.Length / 2 ];
-			for( int x = 0, i = 0; i < Hex.Length; i += 2, x += 1 )
-				Bytes[ x ] = (byte)( hexValueLookup[ char.ToUpper( Hex[ i + 0 ] ) - '0' ] << 4 | hexValueLookup[ char.ToUpper( Hex[ i + 1 ] ) - '0' ] );
-			return Bytes;
-		}
+	public static byte[] bytesFromHex( string Hex )
+	{
+		// https://stackoverflow.com/a/5919521/126995
+		byte[] Bytes = new byte[ Hex.Length / 2 ];
+		for( int x = 0, i = 0; i < Hex.Length; i += 2, x += 1 )
+			Bytes[ x ] = (byte)( hexValueLookup[ char.ToUpper( Hex[ i + 0 ] ) - '0' ] << 4 | hexValueLookup[ char.ToUpper( Hex[ i + 1 ] ) - '0' ] );
+		return Bytes;
+	}
 #endif
 
-		/// <summary>Similar to Stream.CopyToAsync, but copies exactly specified count of bytes. Throws EndOfStreamException when the source doesn't have enough bytes.</summary>
-		public static async Task copyData( this Stream from, Stream to, long length, int bufferSize = 256 * 1024 )
+	/// <summary>Similar to Stream.CopyToAsync, but copies exactly specified count of bytes. Throws EndOfStreamException when the source doesn't have enough bytes.</summary>
+	public static async Task copyData( this Stream from, Stream to, long length, int bufferSize = 256 * 1024 )
+	{
+		if( length < bufferSize )
+			bufferSize = (int)length;
+		byte[] buffer = bufferRent( bufferSize );
+		try
 		{
-			if( length < bufferSize )
-				bufferSize = (int)length;
-			byte[] buffer = bufferRent( bufferSize );
-			try
+			while( length > 0 )
 			{
-				while( length > 0 )
-				{
-					int cbRequest = bufferSize;
-					if( cbRequest > length )
-						cbRequest = (int)length;
+				int cbRequest = bufferSize;
+				if( cbRequest > length )
+					cbRequest = (int)length;
 
-					int cbRead = await from.ReadAsync( buffer, 0, cbRequest );
-					if( 0 == cbRead )
-						throw new EndOfStreamException();
+				int cbRead = await from.ReadAsync( buffer, 0, cbRequest );
+				if( 0 == cbRead )
+					throw new EndOfStreamException();
 
-					await to.WriteAsync( buffer, 0, cbRead );
-					length -= cbRead;
-				}
-			}
-			finally
-			{
-				bufferReturn( buffer );
+				await to.WriteAsync( buffer, 0, cbRead );
+				length -= cbRead;
 			}
 		}
-
-		/// <summary>Enumerate items of the array. Don't crash if it's null.</summary>
-		public static IEnumerable<T> enumerate<T>( this T[]? arr )
+		finally
 		{
-			return null == arr ? Enumerable.Empty<T>() : arr;
+			bufferReturn( buffer );
 		}
+	}
 
-		public static bool notEmpty<T>( this T[]? arr )
-		{
-			return ( arr?.Length ?? 0 ) > 0;
-		}
-		public static bool isEmpty<T>( this T[]? arr )
-		{
-			return null == arr || arr.Length <= 0;
-		}
+	/// <summary>Enumerate items of the array. Don't crash if it's null.</summary>
+	public static IEnumerable<T> enumerate<T>( this T[]? arr )
+	{
+		return null == arr ? Enumerable.Empty<T>() : arr;
+	}
 
-		/// <summary>Read and discard specified count of bytes from the stream.</summary>
-		public static async Task fastForward( this Stream from, long length )
+	public static bool notEmpty<T>( this T[]? arr )
+	{
+		return ( arr?.Length ?? 0 ) > 0;
+	}
+	public static bool isEmpty<T>( this T[]? arr )
+	{
+		return null == arr || arr.Length <= 0;
+	}
+
+	/// <summary>Read and discard specified count of bytes from the stream.</summary>
+	public static async Task fastForward( this Stream from, long length )
+	{
+		int bufferSize = 256 * 1024;
+		byte[] buffer = bufferRent( bufferSize );
+		try
 		{
-			int bufferSize = 256 * 1024;
-			byte[] buffer = bufferRent( bufferSize );
-			try
+			while( length > 0 )
 			{
-				while( length > 0 )
-				{
-					int cbRequest = bufferSize;
-					if( cbRequest > length )
-						cbRequest = (int)length;
-					int cbRead = await from.ReadAsync( buffer, 0, cbRequest );
-					if( 0 == cbRead )
-						throw new EndOfStreamException();
-					length -= cbRead;
-				}
-			}
-			finally
-			{
-				bufferReturn( buffer );
+				int cbRequest = bufferSize;
+				if( cbRequest > length )
+					cbRequest = (int)length;
+				int cbRead = await from.ReadAsync( buffer, 0, cbRequest );
+				if( 0 == cbRead )
+					throw new EndOfStreamException();
+				length -= cbRead;
 			}
 		}
-
-		/// <summary>A string like "1 byte" or "12 bytes"</summary>
-		public static string pluralString( this int i, string single )
+		finally
 		{
-			if( 1 != i )
-				return $"{ i } { single }s";
-			return $"1 { single }";
+			bufferReturn( buffer );
 		}
+	}
+
+	/// <summary>A string like "1 byte" or "12 bytes"</summary>
+	public static string pluralString( this int i, string single )
+	{
+		if( 1 != i )
+			return $"{i} {single}s";
+		return $"1 {single}";
 	}
 }

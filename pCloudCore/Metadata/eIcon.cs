@@ -1,27 +1,25 @@
 ﻿#pragma warning disable CS1591	// Missing XML comments
+namespace PCloud.Metadata;
 
-namespace PCloud.Metadata
+public enum eIcon: byte
 {
-	public enum eIcon: byte
-	{
-		None = 0,
+	None = 0,
 
-		Document,
-		Database,
-		Archive,
-		Web,
-		Gis,
-		Spreadsheet,
-		Font,
-		Presentation,
-		Image,
-		Diskimage,
-		Package,
-		Executable,
-		Audio,
-		Video,
-		File,
-		// Undocumented one
-		Folder,
-	}
+	Document,
+	Database,
+	Archive,
+	Web,
+	Gis,
+	Spreadsheet,
+	Font,
+	Presentation,
+	Image,
+	Diskimage,
+	Package,
+	Executable,
+	Audio,
+	Video,
+	File,
+	// Undocumented one
+	Folder,
 }
