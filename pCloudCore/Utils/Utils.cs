@@ -1,11 +1,6 @@
 ﻿using System.Buffers;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Security.Cryptography;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace PCloud
 {
@@ -101,20 +96,6 @@ namespace PCloud
 				result[ 2 * i + 1 ] = (char)( val >> 16 );
 			}
 			return new string( result );
-		}
-
-		/// <summary>Compute SHA1 of UTF8 bytes of the input string, convert result to lowercase hexadecimal string without delimiters between bytes</summary>
-		public static string sha1( string input )
-		{
-			// Not using ArrayPool here, login is not performance critical
-			byte[] bytes = Encoding.UTF8.GetBytes( input );
-#if NETCOREAPP
-			bytes = SHA1.HashData( bytes );
-#else
-			using( SHA1Managed sha1 = new SHA1Managed() )
-				bytes = sha1.ComputeHash( bytes );
-#endif
-			return hexString( bytes );
 		}
 
 #if NETCOREAPP
