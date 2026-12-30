@@ -1,5 +1,6 @@
 ﻿namespace PCloud;
 
+/// <summary>Identifier of a remote file; essentially <c>std::variant&lt;string, int64_t&gt;</c> with either absolute path or file ID</summary>
 readonly struct FileID
 {
 	readonly string? path;
