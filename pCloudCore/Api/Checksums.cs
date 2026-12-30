@@ -17,9 +17,7 @@ public sealed class Checksums
 		md5 = extractBytes( response.dict, "md5", 16 );
 		sha1 = extractBytes( response.dict, "sha1", 20 ) ?? throw new ApplicationException( "SHA1 checksum is missing" );
 		sha256 = extractBytes( response.dict, "sha256", 32 );
-
-		IReadOnlyDictionary<string, object> meta = (IReadOnlyDictionary<string, object>)response[ "metadata" ];
-		info = new Metadata.FileInfo( meta );
+		info = new Metadata.FileInfo( response.metadata() );
 	}
 
 	static byte[]? extractBytes( IReadOnlyDictionary<string, object> dict, string key, int length )

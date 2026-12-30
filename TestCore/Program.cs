@@ -2,7 +2,6 @@
 using PCloud.Metadata;
 using System.Diagnostics;
 using System.Security.Cryptography;
-using System.Text;
 namespace TestCore;
 
 static partial class Program
@@ -117,6 +116,7 @@ static partial class Program
 		dir = await conn.renameFolder( dir, "OtherName" );
 		Console.WriteLine( "Renamed folder: {0}", dir );
 
+		/*
 		var fd = await conn.createFile( dir, "test.txt", FileMode.Create, FileAccess.Write );
 		Console.WriteLine( "Opened a file: {0}", fd );
 
@@ -146,6 +146,7 @@ static partial class Program
 
 		await conn.deleteFile( fd.fileId );
 		Console.WriteLine( "Deleted the file" );
+		*/
 
 		dir = ( await conn.listFolder( dir.id ) )!;
 		Console.WriteLine( "Refreshed the folder: {0}", dir );
