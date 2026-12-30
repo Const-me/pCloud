@@ -2,17 +2,14 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">
 	<metadata minClientVersion="3.4.4">
 		<id>pCloud</id>
-		<version>1.4.0</version>
+		<version>1.5.0</version>
 		<authors>const.me</authors>
 		<owners>const.me</owners>
 		<summary>Unofficial SDK for https://pcloud.com/ cloud storage</summary>
 		<description>A straightforward implementation of the binary protocol documented at https://docs.pcloud.com/</description>
 		<copyright>Copyright © const.me, 2019-2026</copyright>
 		<title>Unofficial SDK for https://pcloud.com/ cloud storage</title>
-		<releaseNotes>
-			Added a parameter to specify connection timeout.
-			The default value is 4.1 seconds; configurable with the new `Endpoint.connectTimeout` public property.
-		</releaseNotes>
+		<releaseNotes>Refactored authentication APIs because pcloud deprecated user/password authentication.</releaseNotes>
 		<projectUrl>https://github.com/Const-me/pCloud</projectUrl>
 		<repository type="git" url="https://github.com/Const-me/pCloud.git" />
 		<license type="expression">MIT</license>
