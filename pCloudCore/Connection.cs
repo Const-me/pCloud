@@ -1,12 +1,4 @@
-﻿// The following macro fixes dreaking API on pcloud.com side, found on 2026-04-18
-#define NO_AUTH_TOKENS
-using System;
-using System.IO;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-
-namespace PCloud
+﻿namespace PCloud
 {
 	/// <summary>Thrown when trying to use connection that failed at a wrong moment, and can't be reused for more requests.</summary>
 	public class DesyncException: ApplicationException
@@ -250,10 +242,10 @@ namespace PCloud
 			{
 				var resp = await receiveSimple();
 				if( resp.payload.isEmpty() )
-					throw new ApplicationException( $"Connection.download: expected { length } bytes, got no payload" );
+					throw new ApplicationException( $"Connection.download: expected {length} bytes, got no payload" );
 				long payloadBytes = resp.payload!.Sum( d => d.payloadLength );
 				if( payloadBytes != length )
-					throw new ApplicationException( $"Connection.download: expected { length } bytes, got { payloadBytes } in the response" );
+					throw new ApplicationException( $"Connection.download: expected {length} bytes, got {payloadBytes} in the response" );
 				await stream.copyData( dest, length );
 				return resp;
 			};
@@ -277,28 +269,24 @@ namespace PCloud
 			}
 			return await tResult;
 		}
-#if NO_AUTH_TOKENS
-		/// <summary>True if this connection is authenticated</summary>
-		public bool isAuthenticated { get; private set; }
-#else
-		/// <summary>If this connection is authenticated, returns the token. You can use the token to open another connection which is already authenticated, without calling login.</summary>
-		public string authToken { get; private set; } = null;
+		/// <summary>If this connection is authenticated, returns the bearer token. You can use the token to open another connection which is already authenticated, without calling login.</summary>
+		public string? authToken { get; private set; } = null;
 		/// <summary>True if this connection is authenticated</summary>
 		public bool isAuthenticated => !string.IsNullOrEmpty( authToken );
-#endif
 
-		/// <summary>Create a request builder; if authenticated, set `auth` property.</summary>
+		/// <summary>Create a request builder; if authenticated, set <c>access_token</c> property.</summary>
 		internal RequestBuilder newRequest( string method, long? payloadLength = null )
 		{
 			var req = new RequestBuilder( method, payloadLength );
-#if !NO_AUTH_TOKENS
-			string at = authToken;
-			if( !string.IsNullOrEmpty( at ) )
-				req.add( "auth", at );
-#endif
+			if( authToken is string at )
+			{
+				req.add( "access_token", at );
+				req.add( "device", Authentication.deviceInfoString );
+			}
 			return req;
 		}
 
+		[Obsolete]
 		internal void onLogin( Response response )
 		{
 #if NO_AUTH_TOKENS
@@ -307,6 +295,8 @@ namespace PCloud
 			authToken = (string)response.dict[ "auth" ];
 #endif
 		}
+
+		internal void setAuthToken( string token ) => authToken = token;
 
 		internal void onLogout( Response response )
 		{
