@@ -50,7 +50,7 @@ namespace PCloud
 				await connection.read( buffer, length );
 				return new ResponseBuffer( buffer, length );
 			}
-			catch( Exception )
+			catch
 			{
 				Utils.bufferReturn( buffer );
 				throw;

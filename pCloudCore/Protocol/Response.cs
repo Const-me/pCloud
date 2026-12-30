@@ -92,12 +92,12 @@ namespace PCloud
 			if( null == localCode )
 			{
 				if( null == remoteCode )
-					return new ApplicationException( $"Operation failed, code { result }" );
-				return new ApplicationException( $"Operation failed, code { result }: { remoteCode }" );
+					return new PCloudException( result, $"Operation failed, code { result }" );
+				return new PCloudException( result, $"Operation failed, code { result }: { remoteCode }" );
 			}
 			if( localCode == remoteCode )
-				return new ApplicationException( $"Operation failed, code { result }: { localCode }" );
-			return new ApplicationException( $"Operation failed, code { result }: { localCode } / { remoteCode }" );
+				return new PCloudException( result, $"Operation failed, code { result }: { localCode }" );
+			return new PCloudException( result, $"Operation failed, code { result }: { localCode } / { remoteCode }" );
 		}
 
 		/// <summary>Get property from the response</summary>
