@@ -39,8 +39,10 @@ static partial class Program
 		Console.WriteLine( "Uploaded" );
 	}
 
-	static async Task authenticate( Connection conn )
+	static async Task authenticate()
 	{
+		using var conn = await Connection.open( ssl, Endpoint.hostEurope );
+
 		string appId = TestUtils.appId;
 		string url = Authentication.authUrl( appId );
 		if( OperatingSystem.IsWindows() )
@@ -60,7 +62,12 @@ static partial class Program
 
 		Console.WriteLine( "Paste the \"access code\" here:" );
 		string? code = Console.ReadLine();
-		await conn.authToken( appId, TestUtils.appSecret, code! );
+		BearerToken tok = await conn.authToken( appId, TestUtils.appSecret, code! );
+		Console.WriteLine( "Authenticated OK. API endpoint {0}, auth token below:", tok.endpoint );
+		Console.WriteLine( tok.token );
+
+		await conn.checkAuth();
+		Console.WriteLine( "Verified the access" );
 	}
 
 	static async Task testListFolder()
@@ -173,6 +180,7 @@ static partial class Program
 	{
 		try
 		{
+			// await authenticate(); return;
 			// await testPublicUpload();
 			// await testDownloads();
 			await testListFolder();
