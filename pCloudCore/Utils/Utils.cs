@@ -68,36 +68,6 @@ namespace PCloud
 			}
 		}
 
-		// https://stackoverflow.com/a/24343727/126995
-		static readonly uint[] s_hexStringLookup = createStringLookup();
-
-		private static uint[] createStringLookup()
-		{
-			var result = new uint[ 256 ];
-			for( int i = 0; i < 256; i++ )
-			{
-				string s = i.ToString( "x2" );
-				uint e = s[ 1 ];
-				e <<= 16;
-				e |= s[ 0 ];
-				result[ i ] = e;
-			}
-			return result;
-		}
-
-		public static string hexString( byte[] bytes )
-		{
-			uint[] lookup32 = s_hexStringLookup;
-			char[] result = new char[ bytes.Length * 2 ];
-			for( int i = 0; i < bytes.Length; i++ )
-			{
-				uint val = lookup32[ bytes[ i ] ];
-				result[ 2 * i ] = unchecked((char)val);
-				result[ 2 * i + 1 ] = (char)( val >> 16 );
-			}
-			return new string( result );
-		}
-
 #if NETCOREAPP
 		public static byte[] bytesFromHex( string hex ) => Convert.FromHexString( hex );
 #else
