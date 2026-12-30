@@ -75,7 +75,7 @@ namespace PCloud
 			/// <summary>Returns a string that represents the current object.</summary>
 			public override string ToString()
 			{
-				return $"descriptor { fd }, ID { fileId.ToString( "x" ) }";
+				return $"descriptor {fd}, ID {fileId.ToString( "x" )}";
 			}
 		}
 
@@ -209,7 +209,7 @@ namespace PCloud
 			/// <summary>Returns a string that represents the current object.</summary>
 			public override string ToString()
 			{
-				return $"{ length } bytes, sha1 { Utils.hexString( sha1 ) }, md5 { Utils.hexString( md5 ) }";
+				return $"{length} bytes, sha1 {Utils.hexString( sha1 )}, md5 {Utils.hexString( md5 )}";
 			}
 		}
 
@@ -242,7 +242,7 @@ namespace PCloud
 			/// <summary>Returns a string that represents the current object.</summary>
 			public override string ToString()
 			{
-				return $"length { length }, position { position }";
+				return $"length {length}, position {position}";
 			}
 		}
 
@@ -375,6 +375,36 @@ namespace PCloud
 			req.unixTimestamps();
 			var response = await conn.send( req );
 			return new Metadata.FileInfo( response.metadata() );
+		}
+
+		static RequestBuilder linkRequest( Connection conn )
+		{
+			RequestBuilder req = conn.newRequest( "getfilelink" );
+			req.unixTimestamps();
+			req.add( "forcedownload", 1 );
+			req.add( "skipfilename", 1 );
+			return req;
+		}
+
+		/// <summary>Create HTTP link to download the file</summary>
+		public static async Task<FileLink> getFileLink( this Connection conn, Metadata.FileInfo fi )
+		{
+			RequestBuilder req = linkRequest( conn );
+			req.add( "fileid", fi.id );
+			var response = await conn.send( req );
+			return new FileLink( response );
+		}
+
+		/// <summary>Create HTTP link to download the file identified by absolute path</summary>
+		public static async Task<FileLink> getFileLink( this Connection conn, string path )
+		{
+			if( string.IsNullOrWhiteSpace( path ) || path[ 0 ] != '/' )
+				throw new ArgumentException();
+
+			RequestBuilder req = linkRequest( conn );
+			req.add( "path", path );
+			var response = await conn.send( req );
+			return new FileLink( response );
 		}
 	}
 }

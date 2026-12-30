@@ -7,22 +7,12 @@ namespace TestCore;
 static partial class Program
 {
 	const string localFile = @"C:\Temp\pCloud.pdf";
-	const string remoteFile = @"Getting started with pCloud.pdf";
+	const string remoteFile = @"/Getting started with pCloud.pdf";
 
 	// TODO: `code=` parameters of the "Request files" link
 	const string uploadLinkCode = "";
 
 	const bool ssl = true;
-
-	[Obsolete]
-	static async Task<bool> logout( Connection conn )
-	{
-		if( conn.isDesynced )
-			return false;
-		await conn.logout();
-		Console.WriteLine( "Logout" );
-		return true;
-	}
 
 	static async Task testPublicUpload()
 	{
@@ -107,10 +97,13 @@ static partial class Program
 
 	static async Task testDownloads()
 	{
-		using var conn = await connectAndAuth();
-		using( var tmp = File.Create( localFile ) )
-			await conn.downloadFile( remoteFile, tmp );
-		Console.WriteLine( "Downloaded" );
+		using Connection conn = await connectAndAuth();
+		FileLink link = await conn.getFileLink( remoteFile );
+		using HttpClient client = new();
+		using Stream response = await client.GetStreamAsync( link.makeUrl() );
+		using FileStream dest = File.Create( localFile );
+		await response.CopyToAsync( dest );
+		Console.WriteLine( "Downloaded a file; saved there: " + localFile );
 	}
 
 	static async Task testFoldersAndFiles()
